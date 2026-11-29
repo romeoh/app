@@ -255,6 +255,34 @@
 			}
 			track('select_promotion', params, { beacon: true });
 		}, true);
+		watchPromo();
+	}
+	// 배너 노출 = view_promotion (2026-11-29 대표: 클릭률을 보려고). 화면에 반 이상 1초 보이면 그 배너 하나에 한 번.
+	// 나중에 그려지는 배너(공유 버튼 아래·덕스팟 바꿔 끼우기)도 잡으려고 DOM 변화를 지켜본다. 클릭과 같은 값 → GA linkUrl로 배너별로 나눈다
+	function watchPromo() {
+		if (!window.IntersectionObserver || !window.MutationObserver) return;
+		var timers = [];
+		var io = new IntersectionObserver(function (es) {
+			for (var i = 0; i < es.length; i++) (function (a, on) {
+				if (a.getAttribute('data-gy-seen')) return;
+				if (on) {
+					a.gyT = setTimeout(function () {
+						a.setAttribute('data-gy-seen', '1');
+						io.unobserve(a);
+						track('view_promotion', { promotion_name: a.getAttribute('data-gy-promo'), creative_slot: a.getAttribute('data-gy-slot') || '', link_url: a.getAttribute('href') || '' });
+					}, 1000);
+				} else clearTimeout(a.gyT);
+			})(es[i].target, es[i].isIntersecting);
+		}, { threshold: 0.5 });
+		var scan = function () {
+			var l = document.querySelectorAll('a[data-gy-promo]:not([data-gy-watch])'), i;
+			for (i = 0; i < l.length; i++) { l[i].setAttribute('data-gy-watch', '1'); io.observe(l[i]); }
+		}, wait = 0;
+		var start = function () {
+			scan();
+			new MutationObserver(function () { if (!wait) wait = setTimeout(function () { wait = 0; scan(); }, 300); }).observe(document.body, { childList: true, subtree: true });
+		};
+		if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 	}
 
 	var IMG = '//romeoh.github.io/app/img/';
@@ -553,16 +581,25 @@
 		var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
 		var first = String(ls[0] || '').toLowerCase();
 		if (!first || first.indexOf('ko') === 0) return (FL = '');
-		if (first.indexOf('ja') === 0) return (FL = 'ja');
-		for (var i = 1; i < ls.length; i++) if (String(ls[i]).toLowerCase().indexOf('ko') === 0) return (FL = '');
-		return (FL = 'en');
+		if (first.indexOf('ja') !== 0) for (var i = 1; i < ls.length; i++) if (String(ls[i]).toLowerCase().indexOf('ko') === 0) return (FL = '');
+		// 2026-11-29 대표: 영어 방문자 대부분이 한국에 있었다(폰 언어만 영어) → 기기 시간대가 서울이면 한국 방문자처럼 광고·우리 배너.
+		// 깨알테스트 서버가 다음부터 알도록 쿠키 gy_tz=kr (tview/src/view.php tv_foreign)
+		if (inKorea()) {
+			try { document.cookie = 'gy_tz=kr; path=/; max-age=2592000; SameSite=Lax'; } catch (x) {}
+			return (FL = '');
+		}
+		if (/(^|;\s*)gy_tz=kr/.test(document.cookie)) try { document.cookie = 'gy_tz=; path=/; max-age=0'; } catch (x) {}   // 한국을 떠났으면 지움
+		return (FL = first.indexOf('ja') === 0 ? 'ja' : 'en');
 	}
-	var SPOT_ALT = { en: 'Deokspot - K-pop birthday cafés, pop-ups & collabs in Korea, all on one map', ja: 'ドクスポット - 韓国のセンイルカフェ・ポップアップ・コラボを地図でチェック' };
+	function inKorea() {
+		try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul'; } catch (x) { return false; }
+	}
+	var SPOT_ALT = { en: 'Deokspot - Visiting Korea? K-pop birthday cafés & pop-ups to visit. Plan my fan trip', ja: 'ドクスポット - 推し活旅に行くなら韓国のセンイルカフェ・ポップアップをチェック。推し旅マップを見る' };
 	function spotBanner(slot) {
 		var l = foreignLang();
 		if (!l) return '';
 		return '<a class="gy-ftbn gy-spotbn" href="/cal/?spot&amp;hl=' + l + '&amp;in=fbn" data-gy-promo="spot_banner_' + l + '" data-gy-slot="' + esc(slot || detectCurrent() || '') + '">' +
-			'<img src="' + IMG + 'spot_banner_' + l + '.jpg?v=20261126" width="600" height="300" alt="' + esc(SPOT_ALT[l]) + '" loading="lazy"></a>';
+			'<img src="' + IMG + 'spot_banner_' + l + '.jpg?v=20261129" width="600" height="300" alt="' + esc(SPOT_ALT[l]) + '" loading="lazy"></a>';
 	}
 	// 서비스가 HTML에 직접 넣은 우리 배너(.gy-ftbn — 이름궁합 첫 화면 등)를 덕스팟 배너 하나로
 	function spotSwap() {
@@ -589,7 +626,17 @@
 		return '<a class="gy-ftbn" href="/fortune/?in=bn" data-gy-promo="fortune_banner" data-gy-slot="' + esc(cur) + '">' +
 			'<img src="//romeoh.github.io/app/img/ft_banner.gif?v=20261028" width="600" height="200" alt="오늘의 운세 — 촉냥이가 오늘의 카드를 뽑아 줘요" loading="lazy"></a>';
 	}
+	// 깨알테스트 첫 방문(아직 gy_tz 쿠키 없음): 서버는 언어만 보고 덕스팟 배너를 넣었는데 기기 시간대가 서울이면 광고로 바꿔 끼운다.
+	// 서버가 광고를 넣어도 되는 화면일 때만 배너에 data-gy-ad-url(원래 주소)을 붙인다
+	function krSwap() {
+		var bn = document.querySelector('a.gy-spotbn[data-gy-ad-url]'), box;
+		if (!bn || foreignLang() || /[?&]gy_lang=/.test(location.search)) return;
+		box = document.createElement('div');
+		bn.parentNode.replaceChild(box, bn);
+		ad(box, bn.getAttribute('data-gy-ad-url'));
+	}
 	function addFortuneBanner() {
+		krSwap();
 		spotSwap();
 		var sh = document.querySelector('.gy-share'), html = fortuneBanner(), box;
 		if (!sh || !html || document.querySelector('.gy-ftbn')) return;
