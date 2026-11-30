@@ -293,6 +293,11 @@
 		'.gy-dlog{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#15151C;color:#fff;box-sizing:border-box;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;text-align:left}' +
 		'.gy-dlog[hidden]{display:none}.gy-dlog p{flex:1;margin:0;color:#D9D9E0;font-size:14px;line-height:1.45;word-break:keep-all}.gy-dlog p b{color:#fff;font-size:15px}' +
 		'.gy-dlog .go{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#D81B57;color:#fff;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}.gy-dlog .go:disabled{opacity:.6}' +
+		/* 덕스팟 연결 카드 (2026-11-30) — 결과 화면 공유 버튼 바로 아래 */
+		'.gy-hook{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:13px 14px;border:1px solid #F6C9D7;border-radius:14px;background:#FFF3F7;color:#15151C!important;text-decoration:none!important;box-sizing:border-box;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;text-align:left}' +
+		'.gy-hook i{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:#D81B57;color:#fff;font-style:normal}' +
+		'.gy-hook p{flex:1;min-width:0;margin:0;color:#5b5662;font-size:13px;line-height:1.45;word-break:keep-all}.gy-hook p b{display:block;color:#15151C;font-size:15px;line-height:1.4}' +
+		'.gy-hook em{flex:none;font-style:normal;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#D81B57;color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}' +
 		/* 공유 버튼 (2026-10-24): 1줄 X·쓰레드(반반) / 2줄 카톡·주소 복사(같게)·공유 아이콘(작게) — GaeyouGnb.shareButtons() */
 		'.gy-foot{clear:both;margin:28px auto 0;padding:18px 16px 26px;max-width:640px;text-align:center;font:13px/1.9 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#8a8790;word-break:keep-all}' +
 		'.gy-foot a{color:#6f6b78;text-decoration:none;white-space:nowrap}.gy-foot a:hover{text-decoration:underline}' +
@@ -645,6 +650,65 @@
 		sh.parentNode.insertBefore(box.firstChild, sh.nextSibling);
 	}
 
+	// ---- 덕스팟 연결고리 (2026-11-30 대표: 깨유 안에서 최대한 덕스팟으로) ----
+	// 결과 화면의 공유 버튼(.gy-share)이 보이면 그 화면 글(제목·결과 칸)을 /cal/hook.php에 묻고, 아이돌·그룹·팝업 이름이 있으면
+	// 그 사람 생카·팝업 카드를 공유 버튼 바로 아래에. 이름이 없어도 덕능·월드컵·최애 테스트면 '이번 주 생카' 카드. 이름 규칙은 cal/src/hook.php.
+	// 서비스가 정확한 글을 주려면 아무 요소에 data-gy-spot="글"(예: 월드컵 우승 후보). 한국어 방문자만(외국어는 덕스팟 배너가 따로)
+	var HOOK_OFF = ['cal', 'fr', 'lumo', 'fortune'], HOOK_GEN = ['dn', 'w'], hookTimer = 0, hookBound = false;
+	var HOOK_ICO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0"/><path d="M12 12V8M12 5.5c-.8-.8-.8-1.7 0-2.5.8.8.8 1.7 0 2.5z"/></svg>';
+	function hookText(sh) {
+		var t = [document.title], og = document.querySelector('meta[property="og:title"]'), l = document.querySelectorAll('[data-gy-spot]'), i, el = sh, up;
+		if (og) t.push(og.getAttribute('content') || '');
+		for (i = 0; i < l.length; i++) t.push(l[i].getAttribute('data-gy-spot') || '');
+		for (i = 0; i < 4 && el.parentNode && el.parentNode !== document.body; i++) {   // 공유 버튼을 품은 결과 칸 (너무 크면 그 전 칸)
+			up = el.parentNode;
+			if ((up.innerText || up.textContent || '').length > 1500) break;
+			el = up;
+		}
+		if (el !== sh) t.push(String(el.innerText || el.textContent || '').slice(0, 1200));
+		return t.join(' \n ').replace(/\s+/g, ' ').slice(0, 1500);
+	}
+	function hookShow(sh, c, cur) {
+		if (!c || !c.url || !sh.parentNode || sh.getAttribute('data-gy-hooked')) return;
+		sh.setAttribute('data-gy-hooked', '1');
+		var a = document.createElement('a');
+		a.className = 'gy-hook';
+		a.href = c.url;
+		a.setAttribute('data-gy-promo', 'spot_hook_' + (c.kind || ''));
+		a.setAttribute('data-gy-slot', cur);
+		a.innerHTML = '<i>' + HOOK_ICO + '</i><p><b>' + esc(c.title) + '</b>' + esc(c.sub || '') + '</p><em>' + esc(c.btn || '덕스팟') + '</em>';
+		sh.parentNode.insertBefore(a, sh.nextSibling);
+	}
+	function hookScan() {
+		hookTimer = 0;
+		var cur = detectCurrent() || '', l = document.querySelectorAll('.gy-share:not([data-gy-hook])'), i;
+		if (!cur || HOOK_OFF.indexOf(cur) >= 0 || foreignLang() || !/(^|\.)gaeyou\.com$|^localhost$/.test(location.hostname)) return;
+		for (i = 0; i < l.length; i++) (function (sh) {
+			sh.setAttribute('data-gy-hook', '1');
+			var q = hookText(sh), key = 'gyHook:' + cur + ':' + q.slice(0, 300), hit = null, x;
+			try { hit = JSON.parse(window.sessionStorage.getItem(key) || 'null'); } catch (e) {}
+			if (hit) { hookShow(sh, hit.c, cur); return; }
+			x = new XMLHttpRequest();
+			x.open('GET', '/cal/hook.php?s=' + encodeURIComponent(cur.replace(/[^a-z]/g, '')) + (HOOK_GEN.indexOf(cur) >= 0 ? '&g=1' : '') + '&q=' + encodeURIComponent(q), true);
+			x.onreadystatechange = function () {
+				if (x.readyState !== 4) return;
+				var r = null;
+				try { r = JSON.parse(x.responseText); } catch (e) {}
+				if (!r || !r.ok) return;
+				try { window.sessionStorage.setItem(key, JSON.stringify({ c: r.card })); } catch (e) {}
+				hookShow(sh, r.card, cur);
+			};
+			x.send();
+		})(l[i]);
+	}
+	function hookWatch() {
+		if (hookBound) return;
+		hookBound = true;
+		hookScan();
+		if (!window.MutationObserver || !document.body) return;
+		new MutationObserver(function () { if (!hookTimer) hookTimer = setTimeout(hookScan, 400); }).observe(document.body, { childList: true, subtree: true });
+	}
+
 	// 카카오톡 공유: Kakao SDK v2. 공유 버튼이 있는 화면이면 미리 불러 둔다(누르는 순간 바로 열리게).
 	// 예전 화면의 v1 SDK(developers.kakao.com)는 Kakao.Share가 없어서 v2로 바꿔 끼운다.
 	var KAKAO_KEY = 'eaed55751e121f59b09594ba64fa7558';
@@ -955,6 +1019,7 @@
 		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addFortuneBanner); else addFortuneBanner();
 		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dlogPending); else dlogPending();
 		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', frWatch); else frWatch();
+		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookWatch); else hookWatch();
 		injectCss();
 		var el = document.getElementById('gyGnb');
 		if (el) render(el);
