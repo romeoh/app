@@ -665,8 +665,8 @@
 			if ((up.innerText || up.textContent || '').length > 1500) break;
 			el = up;
 		}
-		if (el !== sh) t.push(String(el.innerText || el.textContent || '').slice(0, 1200));
-		return t.join(' \n ').replace(/\s+/g, ' ').slice(0, 1500);
+		var r = el !== sh ? String(el.innerText || el.textContent || '').replace(/\s+/g, ' ').slice(0, 1200) : '';
+		return [t.join(' \n ').replace(/\s+/g, ' ').slice(0, 1000), r];   // [제목 등(1순위), 결과 칸 글(2순위 — 제목으로 맞은 그룹의 멤버만 더 찾음)]
 	}
 	function hookShow(sh, c, cur) {
 		if (!c || !c.url || !sh.parentNode || sh.getAttribute('data-gy-hooked')) return;
@@ -685,11 +685,11 @@
 		if (!cur || HOOK_OFF.indexOf(cur) >= 0 || foreignLang() || !/(^|\.)gaeyou\.com$|^localhost$/.test(location.hostname)) return;
 		for (i = 0; i < l.length; i++) (function (sh) {
 			sh.setAttribute('data-gy-hook', '1');
-			var q = hookText(sh), key = 'gyHook:' + cur + ':' + q.slice(0, 300), hit = null, x;
+			var qr = hookText(sh), q = qr[0], key = 'gyHook:' + cur + ':' + (q + '|' + qr[1]).slice(0, 400), hit = null, x;
 			try { hit = JSON.parse(window.sessionStorage.getItem(key) || 'null'); } catch (e) {}
 			if (hit) { hookShow(sh, hit.c, cur); return; }
 			x = new XMLHttpRequest();
-			x.open('GET', '/cal/hook.php?s=' + encodeURIComponent(cur.replace(/[^a-z]/g, '')) + (HOOK_GEN.indexOf(cur) >= 0 ? '&g=1' : '') + '&q=' + encodeURIComponent(q), true);
+			x.open('GET', '/cal/hook.php?s=' + encodeURIComponent(cur.replace(/[^a-z]/g, '')) + (HOOK_GEN.indexOf(cur) >= 0 ? '&g=1' : '') + '&q=' + encodeURIComponent(q) + '&r=' + encodeURIComponent(qr[1]), true);
 			x.onreadystatechange = function () {
 				if (x.readyState !== 4) return;
 				var r = null;
