@@ -30,7 +30,7 @@
 		{ id: 'w',         name: '월드컵',     href: '/w/' },
 		{ id: 'game',      name: '깨임',       href: '/game/', header: ['#2a1b5e', '#4a2a8a', '#1d1446'] }, // 2026-11-12 리뉴얼(깨유 오리지널), 밤 무대 색. 같은 날 사용자 요청으로 깨알테스트 다음 두 번째 + 약한 강조(dot: 굵게 + 분홍 점) → 2026-11-29 대표: 점은 D·log로, 깨임은 다섯 번째
 		{ id: 'apps/mbti', name: '심리테스트', href: '/apps/mbti/' },
-		{ id: 'fr',        name: '깨친소',     href: '/fr/', header: ['#0A7C5C', '#14A37A', '#075E45'] }, // 2026-11-09 깨알 트친소(본인이 올리는 X·쓰레드 카드). 2026-11-15 사용자 결정으로 공개 — 월드컵 다음. 2026-11-17 사용자 요청으로 D·log와 자리 바꿈(덕능 다음)
+		// [깨친소 종료 2026-12-02 대표] { id: 'fr',        name: '깨친소',     href: '/fr/', header: ['#0A7C5C', '#14A37A', '#075E45'] }, // 2026-11-09 깨알 트친소(본인이 올리는 X·쓰레드 카드). 2026-11-15 사용자 결정으로 공개 — 월드컵 다음. 2026-11-17 사용자 요청으로 D·log와 자리 바꿈(덕능 다음)
 		{ id: 'mbti',      name: 'MBTI',       href: '/mbti/ko/', header: ['#7b6cf6', '#a98bf2', '#6656e0'] },
 		{ id: 'm',         name: '이름궁합',   href: '/m/' },
 		{ id: 'fortune',   name: '오늘의 운세', href: '/fortune/', header: ['#3b35a6', '#6d5bd0', '#2e2a8a'] }, // 2026-10-28 사주운세 대신 오픈
@@ -623,10 +623,11 @@
 	function fortuneBanner() {
 		var cur = detectCurrent() || '';
 		if (foreignLang()) return cur === 'cal' || cur === 't' ? '' : spotBanner(cur);   // 깨알테스트는 서버가 배너 자리에 직접
-		// 교류 콘텐츠(서비스가 body에 data-gy-fr-banner="출처" — 지금은 월드컵)는 운세 대신 깨친소 배너 (2026-11-15 사용자)
+		// 교류 콘텐츠(서비스가 body에 data-gy-fr-banner="출처" — 지금은 월드컵)는 운세 대신 D·log 배너
+		// (2026-11-15 깨친소 배너 → 2026-12-02 대표: 깨친소 종료, 그 자리에 D·log. 속성 이름은 그대로)
 		var fr = document.body && document.body.getAttribute('data-gy-fr-banner');
-		if (fr) return '<a class="gy-ftbn" href="/fr/?in=bn&amp;from=' + esc(fr) + '" data-gy-promo="fr_banner" data-gy-slot="' + esc(cur) + '">' +
-			'<img src="//romeoh.github.io/app/img/fr_banner.gif?v=20261115" width="600" height="200" alt="깨친소 - 같은 취향 트친, 여기서 찾아요. 내 카드 올리기" loading="lazy"></a>';
+		if (fr) return '<a class="gy-ftbn" href="/cal/?in=bn&amp;from=' + esc(fr) + '" data-gy-promo="dlog_banner_fr" data-gy-slot="' + esc(cur) + '">' +
+			'<img src="//romeoh.github.io/app/img/dlog_banner_a.gif?v=20261111" width="600" height="200" alt="함께 만드는 깨유 - 우리 최애 생일, 맞는지 확인해 줘! D·log에서 확인하기" loading="lazy"></a>';
 		if (FT_BANNER_ON.indexOf(cur) < 0) return '';
 		return '<a class="gy-ftbn" href="/fortune/?in=bn" data-gy-promo="fortune_banner" data-gy-slot="' + esc(cur) + '">' +
 			'<img src="//romeoh.github.io/app/img/ft_banner.gif?v=20261028" width="600" height="200" alt="오늘의 운세 — 촉냥이가 오늘의 카드를 뽑아 줘요" loading="lazy"></a>';
@@ -1018,7 +1019,7 @@
 		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', xRoom); else xRoom();
 		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addFortuneBanner); else addFortuneBanner();
 		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dlogPending); else dlogPending();
-		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', frWatch); else frWatch();
+		// [깨친소 종료 2026-12-02 대표: 이름 옆 '깨친소' 칩 뺌 — frWatch를 부르지 않음]
 		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookWatch); else hookWatch();
 		injectCss();
 		var el = document.getElementById('gyGnb');
