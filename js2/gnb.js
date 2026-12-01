@@ -624,10 +624,10 @@
 		var cur = detectCurrent() || '';
 		if (foreignLang()) return cur === 'cal' || cur === 't' ? '' : spotBanner(cur);   // 깨알테스트는 서버가 배너 자리에 직접
 		// 교류 콘텐츠(서비스가 body에 data-gy-fr-banner="출처" — 지금은 월드컵)는 운세 대신 D·log 배너
-		// (2026-11-15 깨친소 배너 → 2026-12-02 대표: 깨친소 종료, 그 자리에 D·log. 속성 이름은 그대로)
+		// (2026-11-15 깨친소 배너 → 2026-12-02 대표: 깨친소 종료, 그 자리에 덕스팟 한국어 배너. 속성 이름은 그대로)
 		var fr = document.body && document.body.getAttribute('data-gy-fr-banner');
-		if (fr) return '<a class="gy-ftbn" href="/cal/?in=bn&amp;from=' + esc(fr) + '" data-gy-promo="dlog_banner_fr" data-gy-slot="' + esc(cur) + '">' +
-			'<img src="//romeoh.github.io/app/img/dlog_banner_a.gif?v=20261111" width="600" height="200" alt="함께 만드는 깨유 - 우리 최애 생일, 맞는지 확인해 줘! D·log에서 확인하기" loading="lazy"></a>';
+		if (fr) return '<a class="gy-ftbn" href="/cal/?spot&amp;in=bn&amp;from=' + esc(fr) + '" data-gy-promo="spot_banner_ko" data-gy-slot="' + esc(cur) + '">' +
+			'<img src="' + IMG + 'spot_banner_ko.jpg?v=20261202" width="600" height="300" alt="덕스팟 - 최애 생카·팝업, 지도로 한눈에. 덕스팟 둘러보기" loading="lazy"></a>';
 		if (FT_BANNER_ON.indexOf(cur) < 0) return '';
 		return '<a class="gy-ftbn" href="/fortune/?in=bn" data-gy-promo="fortune_banner" data-gy-slot="' + esc(cur) + '">' +
 			'<img src="//romeoh.github.io/app/img/ft_banner.gif?v=20261028" width="600" height="200" alt="오늘의 운세 — 촉냥이가 오늘의 카드를 뽑아 줘요" loading="lazy"></a>';
