@@ -425,7 +425,7 @@
 				'<a class="gy-hd-logo" href="/" style="background-color:' + esc(hc[2]) + '" aria-label="깨알유머 홈"></a>' +
 				'<a class="gy-hd-title" href="' + esc(el.getAttribute('data-home') || '/') + '"><img src="' + IMG + 'logo_title_v2.png" alt="깨알유머"></a>' +
 				(el.getAttribute('data-make') ? '<a class="gy-hd-make" href="' + esc(el.getAttribute('data-make')) + '" data-gnb-make>' +
-					'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>만들기</a>' : '') +
+					'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + esc(el.getAttribute('data-make-label') || '만들기') + '</a>' : '') +   // data-make-label: 버튼 글(깨임 '게임 만들기', 2026-12-02)
 				'</div>';
 		}
 		var fl = menuLang();
