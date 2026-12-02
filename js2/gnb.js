@@ -471,30 +471,32 @@
 
 	// ---- 외국인 메뉴 (2026-12-02 대표) ----
 	// 외국어 방문자: [지금 메뉴(회색, 링크 없음)] 덕스팟 · 깨임 · 오늘의 운세(그 말 화면으로) · 🌐 한국어.
-	// '한국어'를 누르면 전체 한국어 메뉴. 외국어 메뉴로 돌아가는 버튼은 없다. 이 탭에서만 기억(sessionStorage gyMenuKo) → 다음 방문(새 탭)은 다시 외국어 메뉴.
-	// 말: 번역되는 화면(깨임·운세 = gy_i18n.js, D·log·덕스팟 = 서버)은 그 화면에 보이는 말, 한국어뿐인 화면(깨알테스트·월드컵 등)은 foreignLang()(덕스팟 배너와 같은 규칙).
+	// '한국어'를 누르면 전체 한국어 메뉴(메뉴 줄엔 외국어로 돌아가는 버튼 없음 — 덕스팟·깨임·운세 맨 아래 언어 고르기로는 돌아감).
+	// 언어는 사이트 전체 하나(2026-12-02 대표): 고른 언어 = 쿠키 gy_hl(path /, 브라우저를 닫을 때까지) — 깨임·운세 gy_i18n.js, D·log·덕스팟 cal/src/i18n.php가 같은 쿠키.
+	// 고른 게 없으면: 번역되는 화면은 그 화면에 보이는 말, 한국어뿐인 화면(깨알테스트·월드컵 등)은 foreignLang()(덕스팟 배너와 같은 규칙).
 	var FNAME = {   // [English, 日本語]
 		t: ['Tests', 'テスト'], cal: ['Deokspot', 'ドクスポット'], dn: ['Fan Quiz', '推し検定'], w: ['World Cup', 'ワールドカップ'],
 		game: ['Games', 'ゲーム'], 'apps/mbti': ['Personality Tests', '心理テスト'], mbti: ['MBTI', 'MBTI'], m: ['Name Match', '名前相性'],
 		fortune: ["Today's Fortune", '今日の運勢'], merit: ['My Strengths', '私の長所'], novel: ['Stories', 'ストーリー']
 	};
 	var FMAIN = ['cal', 'game', 'fortune'];
-	function menuKo() { try { return window.sessionStorage.getItem('gyMenuKo') === '1'; } catch (x) { return false; } }
+	function pickedLang() { var m = /(?:^|;\s*)gy_hl=(ko|en|ja)(;|$)/.exec(document.cookie); return m ? m[1] : ''; }
 	function menuLang() {
-		if (menuKo()) return '';
+		var pk = pickedLang();
+		if (pk) return pk === 'ko' ? '' : pk;
 		if (window.GyI18n) return GyI18n.lang === 'en' || GyI18n.lang === 'ja' ? GyI18n.lang : '';
 		if (detectCurrent() === 'cal') { var hl = document.documentElement.lang; return hl === 'en' || hl === 'ja' ? hl : ''; }
 		return foreignLang();
 	}
-	function foreignHref(id, l) {
-		return id === 'cal' ? '/cal/?spot&hl=' + l : id === 'game' ? '/game/?hl=' + l : '/fortune/?hl=' + l;
+	function foreignHref(id) {   // 언어는 붙이지 않는다 — 가는 화면이 같은 규칙(고른 언어 → 폰 언어)으로 정함
+		return id === 'cal' ? '/cal/?spot' : id === 'game' ? '/game/' : '/fortune/';
 	}
 	function foreignBar(curId, l) {
 		var ix = l === 'ja' ? 1 : 0, h = '<div class="gy-gnb"><div class="gy-gnb-sw"><span class="gy-gnb-fade-l"></span><ul class="gy-gnb-scroll" lang="' + l + '">', i;
 		if (curId && FNAME[curId]) h += '<li class="gy-gnb-on"><span class="gy-gnb-now" aria-current="page">' + esc(FNAME[curId][ix]) + '</span></li>';
 		for (i = 0; i < FMAIN.length; i++) {
 			if (FMAIN[i] === curId) continue;
-			h += '<li' + (FMAIN[i] === 'cal' ? ' class="gy-gnb-dot"' : '') + '><a href="' + esc(foreignHref(FMAIN[i], l)) + '" data-gnb="' + FMAIN[i] + '">' + esc(FNAME[FMAIN[i]][ix]) +
+			h += '<li' + (FMAIN[i] === 'cal' ? ' class="gy-gnb-dot"' : '') + '><a href="' + esc(foreignHref(FMAIN[i])) + '" data-gnb="' + FMAIN[i] + '">' + esc(FNAME[FMAIN[i]][ix]) +
 				(FMAIN[i] === 'cal' ? '<span class="gy-gnb-acc-dot"></span>' : '') + '</a></li>';
 		}
 		return h + '</ul><span class="gy-gnb-fade"></span></div>' +   // 언어 고르기는 오른쪽 끝에 고정(스크롤에 숨지 않게)
@@ -504,12 +506,15 @@
 		el.addEventListener('click', function (e) {
 			var b = e.target.closest ? e.target.closest('[data-gnb-ko]') : null;
 			if (!b) return;
-			try { window.sessionStorage.setItem('gyMenuKo', '1'); } catch (x) {}
+			try { document.cookie = 'gy_hl=ko; path=/; SameSite=Lax'; } catch (x) {}
 			track('gnb_lang', { to: 'ko', from: fl || '', menu: curId || 'none' }, { beacon: true });
-			// 번역된 화면이면 화면도 한국어로: 깨임·운세는 gy_i18n.js가 gyMenuKo를 보고, D·log·덕스팟은 ?hl=ko(남지 않음)
-			var cut = location.href.split('#'), base = cut[0].replace(/([?&])hl=[a-z]+&?/, '$1').replace(/[?&]$/, ''), hs = cut[1] ? '#' + cut[1] : '';
-			if (window.GyI18n && GyI18n.on) { location.href = base + hs; return; }
-			if (curId === 'cal' && /^(en|ja)$/.test(document.documentElement.lang)) { location.href = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'hl=ko' + hs; return; }
+			// 번역된 화면(깨임·운세·D·log·덕스팟)이면 다시 불러 화면도 한국어로 — 주소의 lang·hl은 뺀다(쿠키가 이기게)
+			if ((window.GyI18n && GyI18n.on) || (curId === 'cal' && /^(en|ja)$/.test(document.documentElement.lang))) {
+				var cut = location.href.split('#'), base = cut[0].replace(/([?&])(lang|hl)=[a-z]+&?/g, '$1').replace(/[?&]$/, '');
+				var to = base + (cut[1] ? '#' + cut[1] : '');
+				if (to === location.href) location.reload(); else location.href = to;
+				return;
+			}
 			el.removeAttribute('data-gnb-ready');
 			render(el);   // 한국어뿐인 화면은 메뉴만 다시 (풀던 테스트가 날아가지 않게)
 		});
