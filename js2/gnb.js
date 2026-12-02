@@ -313,6 +313,7 @@
 		'.gy-share-th{background:#fff;color:#000!important;border:1px solid #000}' +
 		'.gy-share-at{font-size:18px;line-height:1;font-weight:900;margin-top:-2px}' +
 		'.gy-share-kakao{background:#FEE500;color:#191919!important;border:1px solid #FEE500}' +
+		'.gy-share-line{background:#06C755;color:#fff!important;border:1px solid #06C755}' +
 		'.gy-share-copy{background:#fff;color:#333!important;border:1px solid #ccc}' +
 		'.gy-share-more{flex:0 0 48px;background:#f2f2f2;color:#333!important;border:1px solid #ccc}' +
 		'.gy-share-btn:active{opacity:.8}' +
@@ -547,6 +548,13 @@
 	var SHARE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 
 	var KAKAO_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.8 1.86 5.27 4.66 6.67l-.95 3.48c-.08.31.27.56.54.38l4.13-2.74c.53.06 1.07.1 1.62.1 5.52 0 10-3.54 10-7.89S17.52 3 12 3z"/></svg>';
+	// LINE(2026-12-02 대표: 일본어 사용자는 카톡 대신 LINE). 공식 공유 주소 line.me/R/share — 앱 등록·키 없음
+	var LINE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 3.95 3.55 7.25 8.35 7.88.32.07.77.21.88.49.1.25.07.65.03.9l-.14.85c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.2 14.4 22 12.8 22 11c0-4.42-4.48-8-10-8z"/></svg>';
+	/** 이 화면이 일본어로 보이는 중인지: D·log는 서버가 <html lang="ja">, 깨임·운세는 번역기(gy_i18n.js)가 html에 gy-l-ja */
+	function pageJa() {
+		var h = document.documentElement;
+		return /^ja/i.test(h.getAttribute('lang') || '') || /(^|\s)gy-l-ja(\s|$)/.test(h.className || '');
+	}
 	var LINK_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
 	/**
@@ -556,7 +564,8 @@
 	function shareButtons(verb, attr) {
 		verb = verb || '공유';
 		attr = attr || 'data-share';
-		setTimeout(preloadKakao, 0);   // 화면에 그려진 뒤 카톡 SDK 미리 불러오기
+		var ja = pageJa();   // 일본어 화면: 카톡 자리에 LINE(카톡은 '다른 앱으로 공유'에서 여전히 고를 수 있음)
+		if (!ja) setTimeout(preloadKakao, 0);   // 화면에 그려진 뒤 카톡 SDK 미리 불러오기
 		var b = function (cls, v, inner, extra) {
 			return '<a class="gy-share-btn ' + cls + '" ' + attr + '="' + v + '" role="button"' + (extra || '') + '>' + inner + '</a>';
 		};
@@ -565,7 +574,7 @@
 				b('gy-share-x', 'twitter', X_SVG + 'X로 ' + verb) +
 				b('gy-share-th', 'threads', '<span class="gy-share-at" aria-hidden="true">@</span>쓰레드로 ' + verb) +
 			'</div><div class="gy-share-row">' +
-				b('gy-share-kakao', 'kakao', KAKAO_SVG + '카톡 공유') +
+				(ja ? b('gy-share-line', 'line', LINE_SVG + 'LINEで送る') : b('gy-share-kakao', 'kakao', KAKAO_SVG + '카톡 공유')) +
 				b('gy-share-copy', 'copy', LINK_SVG + '주소 복사') +
 				b('gy-share-more', 'native', SHARE_SVG, ' aria-label="다른 앱으로 공유" title="다른 앱으로 공유"') +
 			'</div></div>' + fortuneBanner();
@@ -841,6 +850,7 @@
 			if (m) url = m[0];
 		}
 		if (method === 'kakao') return sendKakao(o, text, url);
+		if (method === 'line') return go('https://line.me/R/share?text=' + encodeURIComponent(text + (url ? '\n' + url : '')));
 		if (method === 'copy') return copyText(url || text, '주소를 복사했어요.');
 		if (method === 'native') {
 			if (navigator.share) {
