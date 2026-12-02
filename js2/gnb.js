@@ -25,7 +25,7 @@
 	// 2026-11-04 사용자 결정: 소설(밑줄)을 맨 앞(2026-11-09 원래 자리로 되돌림), 나머지는 최근 7일 방문자 순(GA 10/28~11/3: 깨알테스트 13.2만·덕능 6.5천·심리테스트 6천·월드컵 2.2천·MBTI 774·이름궁합 482·운세 442·깨임 50·나의장점 47·깨위바위보 25)
 	var MENUS = [
 		{ id: 't',         name: '깨알테스트', href: '/t/' },
-		{ id: 'cal',       name: 'D·log',      href: '/cal/?spot', header: ['#FF5C8A', '#D81B57', '#B5174A'], dot: true }, // D-day 캘린더(2026-11-09). 2026-11-11 사용자 결정으로 오픈 — 깨알테스트 다음, 표시 없음. 2026-11-12 사용자 요청으로 덕능과 자리 바꿈(깨임·덕능·D·log). 2026-11-17 사용자 요청으로 깨친소와 자리 바꿈(월드컵 다음). 2026-11-24 대표: 덕스팟이 D·log의 메인 → 메뉴는 /cal/?spot. 2026-11-29 대표: 깨알테스트 다음 두 번째 + 점 표시(순서 테스트·D·log·덕능·월드컵·깨임·심리테스트·깨친소)
+		{ id: 'cal',       name: '덕스팟',     href: '/cal/?spot', header: ['#FF5C8A', '#D81B57', '#B5174A'], dot: true }, // 2026-12-02 대표: 이름 D·log → 덕스팟(한국어도 외국어 메뉴와 같게, D-day 캘린더는 덕스팟 안 탭으로). D-day 캘린더(2026-11-09). 2026-11-11 사용자 결정으로 오픈 — 깨알테스트 다음, 표시 없음. 2026-11-12 사용자 요청으로 덕능과 자리 바꿈(깨임·덕능·D·log). 2026-11-17 사용자 요청으로 깨친소와 자리 바꿈(월드컵 다음). 2026-11-24 대표: 덕스팟이 D·log의 메인 → 메뉴는 /cal/?spot. 2026-11-29 대표: 깨알테스트 다음 두 번째 + 점 표시(순서 테스트·D·log·덕능·월드컵·깨임·심리테스트·깨친소)
 		{ id: 'dn',        name: '덕능',       href: '/dn/' }, // 덕질능력시험(2026-10-26). 2026-11-04 밑줄 뺌(일반 메뉴로)
 		{ id: 'w',         name: '월드컵',     href: '/w/' },
 		{ id: 'game',      name: '깨임',       href: '/game/', header: ['#2a1b5e', '#4a2a8a', '#1d1446'] }, // 2026-11-12 리뉴얼(깨유 오리지널), 밤 무대 색. 같은 날 사용자 요청으로 깨알테스트 다음 두 번째 + 약한 강조(dot: 굵게 + 분홍 점) → 2026-11-29 대표: 점은 D·log로, 깨임은 다섯 번째
@@ -962,6 +962,8 @@
 	// - '담기'를 눌러야만 담는다 → /cal/api.php a=link (계정·'내 깨유' 캘린더·만든 날 일정). 규칙은 cal/CLAUDE.md
 	//   (2026-11-15 사용자: 이미 D·log를 쓰는 폰이면 바로 담던 자동 담기는 D·log 취지에 안 맞아 뺌)
 	// - 만든 것은 localStorage gyMade([{s, r, k}])에도 → D·log 첫 화면이 '아직 안 담은 것'을 찾는다
+	// 2026-12-02 대표: 담기 카드 끔(2주에 4번 — 이름을 덕스팟으로 통일하며). 서비스 호출은 그대로 두고 여기서만 안 그림. 되살리기 = true
+	var DLOG_CARD_ON = false;
 	var DLOG_WHAT = { t: '결과 확인·댓글이', w: '참여·댓글이', dn: '응시·댓글이', nv: '읽음·이어 쓰기가', ps: '참여·댓글이', mr: '친구·한마디가' };   // 조사까지
 	function dlogPost(data, cb) {
 		var x = new XMLHttpRequest(), body = [], k;
@@ -1013,12 +1015,13 @@
 	function dlog(o, el) {
 		if (!o || !o.svc || !o.ref) return;
 		dlogRemember(o);
+		if (!DLOG_CARD_ON) return;
 		if (el) { dlogCard(o, el); return; }
 		try { window.sessionStorage.setItem('gyDlogNew', JSON.stringify({ o: o, at: Date.now() })); } catch (e) {}
 	}
 	var dlogShown = false;
 	function dlogPending() {
-		if (dlogShown) return;
+		if (dlogShown || !DLOG_CARD_ON) return;
 		var v = null, nav = document.getElementById('gyGnb'), box;
 		try { v = JSON.parse(window.sessionStorage.getItem('gyDlogNew') || 'null'); } catch (e) {}
 		if (!v || !v.o || Date.now() - v.at > 120000 || !document.body) return;
