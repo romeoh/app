@@ -334,6 +334,11 @@
 			'line-height:1;color:#222;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
 		'.gy-gnb a:hover,.gy-gnb a:focus{text-decoration:none;color:#000}' +
 		'.gy-gnb-scroll li.gy-gnb-on{background:#e6e8eb}' +
+		'.gy-gnb-now{display:flex;align-items:center;height:100%;padding:0 14px;font-size:14px;font-weight:800;line-height:1;color:#111;white-space:nowrap;cursor:default}' +
+		'.gy-gnb-scroll[lang] a,.gy-gnb-scroll[lang] .gy-gnb-now{padding:0 12px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;letter-spacing:0}' +
+		'.gy-gnb-lang{flex:none;display:flex;align-items:stretch;position:relative;z-index:2;background:#fff;border-left:1px solid #eceef1}' +
+		'.gy-gnb-lang button{display:flex;align-items:center;gap:3px;height:100%;margin:0;padding:0 11px;border:0;background:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#555;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}' +
+		'.gy-gnb-lang button span{font-size:14px}' +
 		'.gy-gnb-sw{position:relative;flex:1 1 auto;min-width:0;display:flex}' +
 		'.gy-gnb-morebtn button{display:flex;align-items:center;gap:3px;height:100%;margin:0;padding:0 12px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;' +
 			'line-height:1;color:#666;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}' +
@@ -423,6 +428,9 @@
 					'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>만들기</a>' : '') +
 				'</div>';
 		}
+		var fl = menuLang();
+		if (fl) { html += foreignBar(curId, fl); more = []; }
+		else {
 		html += '<div class="gy-gnb"><div class="gy-gnb-sw"><span class="gy-gnb-fade-l"></span>';
 		html += '<ul class="gy-gnb-scroll">';
 		for (i = 0; i < rest.length; i++) {
@@ -439,6 +447,7 @@
 				'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>';
 		}
 		html += '</ul><span class="gy-gnb-fade"></span></div></div>';
+		}
 		if (more.length) {
 			html += '<div class="gy-gnb-more" id="gyGnbMore" hidden><ul>';
 			for (i = 0; i < more.length; i++) {
@@ -455,9 +464,55 @@
 
 		el.innerHTML = html;
 		el.setAttribute('data-gnb-ready', '1');
-		bindTrack(el, curId);
+		if (!el.__gyTrack) { el.__gyTrack = 1; bindTrack(el, curId); bindKo(el, curId, fl); }
 		bindScroll(el.querySelector('.gy-gnb'), el.querySelector('.gy-gnb-scroll'));
 		bindMore(el);
+	}
+
+	// ---- 외국인 메뉴 (2026-12-02 대표) ----
+	// 외국어 방문자: [지금 메뉴(회색, 링크 없음)] 덕스팟 · 깨임 · 오늘의 운세(그 말 화면으로) · 🌐 한국어.
+	// '한국어'를 누르면 전체 한국어 메뉴. 외국어 메뉴로 돌아가는 버튼은 없다. 이 탭에서만 기억(sessionStorage gyMenuKo) → 다음 방문(새 탭)은 다시 외국어 메뉴.
+	// 말: 번역되는 화면(깨임·운세 = gy_i18n.js, D·log·덕스팟 = 서버)은 그 화면에 보이는 말, 한국어뿐인 화면(깨알테스트·월드컵 등)은 foreignLang()(덕스팟 배너와 같은 규칙).
+	var FNAME = {   // [English, 日本語]
+		t: ['Tests', 'テスト'], cal: ['Deokspot', 'ドクスポット'], dn: ['Fan Quiz', '推し検定'], w: ['World Cup', 'ワールドカップ'],
+		game: ['Games', 'ゲーム'], 'apps/mbti': ['Personality Tests', '心理テスト'], mbti: ['MBTI', 'MBTI'], m: ['Name Match', '名前相性'],
+		fortune: ["Today's Fortune", '今日の運勢'], merit: ['My Strengths', '私の長所'], novel: ['Stories', 'ストーリー']
+	};
+	var FMAIN = ['cal', 'game', 'fortune'];
+	function menuKo() { try { return window.sessionStorage.getItem('gyMenuKo') === '1'; } catch (x) { return false; } }
+	function menuLang() {
+		if (menuKo()) return '';
+		if (window.GyI18n) return GyI18n.lang === 'en' || GyI18n.lang === 'ja' ? GyI18n.lang : '';
+		if (detectCurrent() === 'cal') { var hl = document.documentElement.lang; return hl === 'en' || hl === 'ja' ? hl : ''; }
+		return foreignLang();
+	}
+	function foreignHref(id, l) {
+		return id === 'cal' ? '/cal/?spot&hl=' + l : id === 'game' ? '/game/?hl=' + l : '/fortune/?hl=' + l;
+	}
+	function foreignBar(curId, l) {
+		var ix = l === 'ja' ? 1 : 0, h = '<div class="gy-gnb"><div class="gy-gnb-sw"><span class="gy-gnb-fade-l"></span><ul class="gy-gnb-scroll" lang="' + l + '">', i;
+		if (curId && FNAME[curId]) h += '<li class="gy-gnb-on"><span class="gy-gnb-now" aria-current="page">' + esc(FNAME[curId][ix]) + '</span></li>';
+		for (i = 0; i < FMAIN.length; i++) {
+			if (FMAIN[i] === curId) continue;
+			h += '<li' + (FMAIN[i] === 'cal' ? ' class="gy-gnb-dot"' : '') + '><a href="' + esc(foreignHref(FMAIN[i], l)) + '" data-gnb="' + FMAIN[i] + '">' + esc(FNAME[FMAIN[i]][ix]) +
+				(FMAIN[i] === 'cal' ? '<span class="gy-gnb-acc-dot"></span>' : '') + '</a></li>';
+		}
+		return h + '</ul><span class="gy-gnb-fade"></span></div>' +   // 언어 고르기는 오른쪽 끝에 고정(스크롤에 숨지 않게)
+			'<div class="gy-gnb-lang" lang="ko"><button type="button" data-gnb-ko data-noi18n aria-label="한국어 메뉴 (Korean)"><span aria-hidden="true">🌐</span>한국어</button></div></div>';
+	}
+	function bindKo(el, curId, fl) {
+		el.addEventListener('click', function (e) {
+			var b = e.target.closest ? e.target.closest('[data-gnb-ko]') : null;
+			if (!b) return;
+			try { window.sessionStorage.setItem('gyMenuKo', '1'); } catch (x) {}
+			track('gnb_lang', { to: 'ko', from: fl || '', menu: curId || 'none' }, { beacon: true });
+			// 번역된 화면이면 화면도 한국어로: 깨임·운세는 gy_i18n.js가 gyMenuKo를 보고, D·log·덕스팟은 ?hl=ko(남지 않음)
+			var cut = location.href.split('#'), base = cut[0].replace(/([?&])hl=[a-z]+&?/, '$1').replace(/[?&]$/, ''), hs = cut[1] ? '#' + cut[1] : '';
+			if (window.GyI18n && GyI18n.on) { location.href = base + hs; return; }
+			if (curId === 'cal' && /^(en|ja)$/.test(document.documentElement.lang)) { location.href = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'hl=ko' + hs; return; }
+			el.removeAttribute('data-gnb-ready');
+			render(el);   // 한국어뿐인 화면은 메뉴만 다시 (풀던 테스트가 날아가지 않게)
+		});
 	}
 
 	// 더보기: 누르면 메뉴 줄 아래에 칸이 펼쳐진다(내용을 아래로 민다 — 예전 화면들 위에 겹치지 않게). 바깥을 누르거나 Esc면 닫힘
