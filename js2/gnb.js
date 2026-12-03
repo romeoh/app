@@ -297,6 +297,7 @@
 		'.gy-hook{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:13px 14px;border:1px solid #F6C9D7;border-radius:14px;background:#FFF3F7;color:#15151C!important;text-decoration:none!important;box-sizing:border-box;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;text-align:left}' +
 		'.gy-hook i{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:#D81B57;color:#fff;font-style:normal}' +
 		'.gy-hook i.gy-hook-img{width:56px;height:70px;padding:0;overflow:hidden;background:#F6C9D7;border-radius:10px}.gy-hook i.gy-hook-img img{width:100%;height:100%;object-fit:cover;display:block}' +
+		'.gy-hook p small.gy-hook-cr{display:block;margin-top:2px;color:#8a8590;font-size:11px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
 		'.gy-hook p{flex:1;min-width:0;margin:0;color:#5b5662;font-size:13px;line-height:1.45;word-break:keep-all}.gy-hook p b{display:block;color:#15151C;font-size:15px;line-height:1.4}' +
 		'.gy-hook em{flex:none;font-style:normal;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:#D81B57;color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}' +
 		/* 공유 버튼 (2026-10-24): 1줄 X·쓰레드(반반) / 2줄 카톡·주소 복사(같게)·공유 아이콘(작게) — GaeyouGnb.shareButtons() */
@@ -749,7 +750,7 @@
 		a.setAttribute('data-gy-slot', cur);
 		// 2026-12-04: 포스터·공식 사진이 있으면 아이콘 대신 작은 사진 (cal/src/hook.php img — 우리 /cal/upload/ 주소만)
 		var img = /^\/cal\/upload\/[0-9]{6}\/[0-9a-f]{32}_t\.jpg$/.test(c.img || '') ? c.img : '';
-		a.innerHTML = (img ? '<i class="gy-hook-img"><img src="' + img + '" alt="" loading="lazy"></i>' : '<i>' + HOOK_ICO + '</i>') + '<p><b>' + esc(c.title) + '</b>' + esc(c.sub || '') + '</p><em>' + esc(c.btn || '덕스팟') + '</em>';
+		a.innerHTML = (img ? '<i class="gy-hook-img"><img src="' + img + '" alt="" loading="lazy"></i>' : '<i>' + HOOK_ICO + '</i>') + '<p><b>' + esc(c.title) + '</b>' + esc(c.sub || '') + (img && c.imgc ? '<small class="gy-hook-cr">사진 ' + esc(c.imgc) + '</small>' : '') + '</p><em>' + esc(c.btn || '덕스팟') + '</em>';
 		sh.parentNode.insertBefore(a, sh.nextSibling);
 	}
 	function hookScan() {
