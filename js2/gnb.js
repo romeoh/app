@@ -20,6 +20,7 @@
  */
 (function (window, document) {
 	'use strict';
+	if (window.GaeyouGnb && window.GaeyouGnb.app) return;   // 깨임 앱(Capacitor) 안: 앱 다리(gaeyou.com/game/app/bridge.js)가 대신한다 — 2026-12-07
 
 	// 메뉴 순서 = 노출 순서. hidden:true 는 노출 안 함
 	// 2026-11-04 사용자 결정: 소설(밑줄)을 맨 앞(2026-11-09 원래 자리로 되돌림), 나머지는 최근 7일 방문자 순(GA 10/28~11/3: 깨알테스트 13.2만·덕능 6.5천·심리테스트 6천·월드컵 2.2천·MBTI 774·이름궁합 482·운세 442·깨임 50·나의장점 47·깨위바위보 25)
