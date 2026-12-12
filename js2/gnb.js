@@ -728,7 +728,8 @@
 	// 결과 화면의 공유 버튼(.gy-share)이 보이면 그 화면 글(제목·결과 칸)을 /cal/hook.php에 묻고, 아이돌·그룹·팝업 이름이 있으면
 	// 그 사람 생카·팝업 카드를 공유 버튼 바로 아래에. 이름이 없어도 덕능·월드컵·최애 테스트면 '이번 주 생카' 카드. 이름 규칙은 cal/src/hook.php.
 	// 서비스가 정확한 글을 주려면 아무 요소에 data-gy-spot="글"(예: 월드컵 우승 후보). 한국어 방문자만(외국어는 덕스팟 배너가 따로)
-	var HOOK_OFF = ['cal', 'fr', 'lumo', 'fortune'], HOOK_GEN = ['dn', 'w'], hookTimer = 0, hookBound = false;
+	var HOOK_OFF = ['cal', 'fr', 'lumo', 'fortune', 'mbti'],   // mbti: 결과 칸의 '디즈니 공주' 링크가 늘 디즈니 팝업에 걸려서 끔 — 대신 덕스팟 배너(mbti.js, 2026-12-12 대표)
+	    HOOK_GEN = ['dn', 'w'], hookTimer = 0, hookBound = false;
 	var HOOK_ICO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0"/><path d="M12 12V8M12 5.5c-.8-.8-.8-1.7 0-2.5.8.8.8 1.7 0 2.5z"/></svg>';
 	function hookText(sh) {
 		var t = [document.title], og = document.querySelector('meta[property="og:title"]'), l = document.querySelectorAll('[data-gy-spot]'), i, el = sh, up;
