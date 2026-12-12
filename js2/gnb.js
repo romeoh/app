@@ -310,6 +310,7 @@
 		'.gy-share-row{display:flex;gap:6px;margin:0}' +
 		'.gy-ad{text-align:center;min-height:270px;margin:18px auto}.gy-ad small{display:block;font-size:11px;color:#9aa1ae;margin-bottom:4px}' +
 		'.gy-ftbn{display:block;max-width:600px;margin:14px auto 0}.gy-ftbn img{display:block;width:100%;height:auto;border-radius:12px}' +
+		'.gy-gmbn{display:block;max-width:600px;margin:14px auto 0}.gy-gmbn img{display:block;width:100%;height:auto;border-radius:12px}' +
 		'.gy-share-btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 6px;border-radius:6px;' +
 			'font-size:15px;font-weight:bold;line-height:1;text-decoration:none!important;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent;white-space:nowrap}' +
 		'.gy-share-x{background:#000;color:#fff!important;border:1px solid #000}' +
@@ -1125,7 +1126,22 @@
 		try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 	}
 
-	window.GaeyouGnb = { menus: MENUS, ad: ad, init: init, track: track, made: made, pageView: pageView, share: share, shareButtons: shareButtons, toast: toast, copyBox: copyBox, dlog: dlog, foreign: foreignLang, spotBanner: spotBanner, spotSwap: spotSwap };
+	// 깨임 배너 한 장 (2026-12-12 대표: 오늘의 운세·신년운세·심리테스트 결과 아래). 깨알테스트 t2.js·월드컵 w2.js의 GAME_PICK과 같은 넷, 무작위.
+	// 그림 600×300 GIF. 외국어 방문자는 빈 글(덕스팟 배너 규칙). inTag = 게임 주소 ?in= 값(GA 비교), slot = data-gy-slot
+	var GAME_BN = [
+		['fancam', 'fancam_banner', '깨유 오리지널 직캠 장인 - 자리 바꾸는 무대에서 내 최애만 끝까지 찍기'],
+		['goods', 'goods_banner', '깨유 오리지널 굿즈 검수반 - 원본 시안이랑 다른 곳 쏙쏙 찾아내는 검수 알바'],
+		['mergebox', 'mergebox_banner', '깨유 오리지널 굿즈 합체 상자 - 같은 말랑 인형끼리 콩! 병아리부터 유니콘까지'],
+		['guard', 'guard_banner', '깨유 오리지널 최애 철벽 경호 - 사생팬·기자·드론을 막아 최애 지키기']
+	];
+	function gameBanner(slot, inTag) {
+		if (foreignLang()) return '';
+		var g = GAME_BN[Math.floor(Math.random() * GAME_BN.length)];
+		return '<a class="gy-gmbn" href="/game/' + g[0] + '/?in=' + esc(inTag || 'gb') + '&amp;bm=r" data-gy-promo="' + g[1] + '" data-gy-slot="' + esc(slot || detectCurrent() || '') + '">' +
+			'<img src="//romeoh.github.io/app/img/' + g[1] + '.gif?v=20261209b" width="600" height="300" alt="' + esc(g[2]) + '" loading="lazy"></a>';
+	}
+
+	window.GaeyouGnb = { menus: MENUS, ad: ad, gameBanner: gameBanner, init: init, track: track, made: made, pageView: pageView, share: share, shareButtons: shareButtons, toast: toast, copyBox: copyBox, dlog: dlog, foreign: foreignLang, spotBanner: spotBanner, spotSwap: spotSwap };
 	init();
 	if (!document.getElementById('gyGnb') && document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', init);
