@@ -62,6 +62,8 @@
 	var SERVICE_EMOJI = { fortune: '🌙', t: '🧪', w: '🏆', m: '💞', mbti: '🧠', apps_mbti: '🧩', novel: '📖', game: '🎮', gpt: '💬', merit: '🌟', fr: '💚', cal: '📅', s: '✊', saju: '🔯' };
 	function gaTitle(t) {
 		var e = gaBase && SERVICE_EMOJI[gaBase.service];
+		// 친구 결과 공유 링크 제목('○○님은 계략공 · 공 — 나는? · 테스트 이름')은 이름을 빼고 한 줄로 모음(2026-12-12 대표: GA에 이름별로 쪼개짐·이름이 남음)
+		t = String(t).replace(/^.{1,40}?님은 .{1,80}? — 나는\? · (.+)$/, '$1 (친구 결과)');
 		return (e ? e + ' ' : '') + t;
 	}
 	var gaViewSent = true;
