@@ -673,16 +673,40 @@
 		try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul'; } catch (x) { return false; }
 	}
 	var SPOT_ALT = { en: 'Deokspot - Visiting Korea? K-pop birthday cafés & pop-ups to visit. Plan my fan trip', ja: 'ドクスポット - 推し活旅に行くなら韓国のセンイルカフェ・ポップアップをチェック。推し旅マップを見る' };
-	function spotBanner(slot) {
+	// 2026-12-12 대표: 외국어 방문자에게 덕스팟과 깨임(그 언어 배너)을 같이 — 배너 자리가 둘이면 둘 다, 하나뿐이면 화면마다 무작위로 번갈아.
+	// 자리(key)마다 한 번 정하고 같은 자리는 다시 그려도 같은 것. 두 가지를 다 쓰면 셋째 자리부터는 빈 글(같은 배너 두 번 안 나오게)
+	var FB_PICK = {}, FB_USED = {};
+	function foreignPick(key, prefer) {
+		if (FB_PICK[key] !== undefined) return FB_PICK[key];
+		var k = '';
+		if (prefer && !FB_USED[prefer]) k = prefer;
+		else if (!FB_USED.spot && !FB_USED.game) k = Math.random() < 0.5 ? 'spot' : 'game';
+		else k = !FB_USED.spot ? 'spot' : !FB_USED.game ? 'game' : '';
+		if (k) FB_USED[k] = 1;
+		return (FB_PICK[key] = k);
+	}
+	var GAME_ALT = {
+		en: { fancam: 'gaeyou Original Fancam Master - keep your fave in frame', goods: 'gaeyou Original Merch Inspector - find what is different', mergebox: 'gaeyou Original Goods Merge Box - from chick to unicorn', guard: 'gaeyou Original Bias Bodyguard - guard your bias' },
+		ja: { fancam: 'gaeyouオリジナル 推しカメ職人 - 推しだけ撮り続けよう', goods: 'gaeyouオリジナル グッズ検品係 - 原本と違うところを見つけよう', mergebox: 'gaeyouオリジナル グッズ合体ボックス - ひよこからユニコーンへ', guard: 'gaeyouオリジナル 推しの鉄壁ガード - 推しを守ろう' }
+	};
+	function foreignGameBanner(slot, inTag, cls) {   // 깨임 배너 외국어판(game2/banner/_lang.js → <게임>_banner_<en|ja>.gif), 게임은 ?hl=로 그 언어
+		var l = foreignLang(), g = GAME_BN[Math.floor(Math.random() * GAME_BN.length)][0];
+		return '<a class="' + (cls || 'gy-gmbn') + ' gy-fgbn" href="/game/' + g + '/?hl=' + l + '&amp;in=' + esc(inTag || 'fgb') + '&amp;bm=r" data-gy-promo="' + g + '_banner_' + l + '" data-gy-slot="' + esc(slot || detectCurrent() || '') + '">' +
+			'<img src="' + IMG + g + '_banner_' + l + '.gif?v=20261212" width="600" height="300" alt="' + esc(GAME_ALT[l][g]) + '" loading="lazy"></a>';
+	}
+	function spotBanner(slot, key) {
 		var l = foreignLang();
 		if (!l) return '';
+		var k = foreignPick(key || 'ft');
+		if (k === 'game') return foreignGameBanner(slot, 'fbn', 'gy-ftbn');   // 우리 배너 자리(공유 버튼 아래)
+		if (k !== 'spot') return '';
 		return '<a class="gy-ftbn gy-spotbn" href="/cal/?spot&amp;hl=' + l + '&amp;in=fbn" data-gy-promo="spot_banner_' + l + '" data-gy-slot="' + esc(slot || detectCurrent() || '') + '">' +
 			'<img src="' + IMG + 'spot_banner_' + l + '.jpg?v=20261129" width="600" height="300" alt="' + esc(SPOT_ALT[l]) + '" loading="lazy"></a>';
 	}
 	// 서비스가 HTML에 직접 넣은 우리 배너(.gy-ftbn — 이름궁합 첫 화면 등)를 덕스팟 배너 하나로
 	function spotSwap() {
 		if (!foreignLang()) return;
-		var list = document.querySelectorAll('a.gy-ftbn:not(.gy-spotbn)'), has = document.querySelector('.gy-spotbn'), i, box;
+		var list = document.querySelectorAll('a.gy-ftbn:not(.gy-spotbn):not(.gy-fgbn)'), has = document.querySelector('.gy-spotbn, .gy-ftbn.gy-fgbn'), i, box;
 		for (i = 0; i < list.length; i++) {
 			if (!has) {
 				box = document.createElement('div');
@@ -713,6 +737,8 @@
 		box = document.createElement('div');
 		bn.parentNode.replaceChild(box, bn);
 		ad(box, bn.getAttribute('data-gy-ad-url'));
+		var fg = document.querySelectorAll('a.gy-fgbn'), i;   // 서버가 같이 넣은 외국어 깨임 배너(tview 2026-12-12)도 뺌
+		for (i = 0; i < fg.length; i++) fg[i].parentNode.removeChild(fg[i]);
 	}
 	function addFortuneBanner() {
 		krSwap();
@@ -1136,7 +1162,10 @@
 		['guard', 'guard_banner', '깨유 오리지널 최애 철벽 경호 - 사생팬·기자·드론을 막아 최애 지키기']
 	];
 	function gameBanner(slot, inTag) {
-		if (foreignLang()) return '';
+		if (foreignLang()) {   // 외국어: 이 자리는 깨임 우선(덕스팟이 이미 다른 자리에 있으면), 정해진 대로 덕스팟·깨임 외국어판
+			var k = foreignPick('gm:' + (slot || ''), 'game');
+			return k === 'game' ? foreignGameBanner(slot, inTag) : k === 'spot' ? spotBanner(slot, 'gm:' + (slot || '')) : '';
+		}
 		var g = GAME_BN[Math.floor(Math.random() * GAME_BN.length)];
 		return '<a class="gy-gmbn" href="/game/' + g[0] + '/?in=' + esc(inTag || 'gb') + '&amp;bm=r" data-gy-promo="' + g[1] + '" data-gy-slot="' + esc(slot || detectCurrent() || '') + '">' +
 			'<img src="//romeoh.github.io/app/img/' + g[1] + '.gif?v=20261209b" width="600" height="300" alt="' + esc(g[2]) + '" loading="lazy"></a>';
