@@ -691,13 +691,13 @@
 		return (FB_PICK[key] = k);
 	}
 	var GAME_ALT = {
-		en: { fancam: 'gaeyou Original Fancam Master - keep your fave in frame', goods: 'gaeyou Original Merch Inspector - find what is different', mergebox: 'gaeyou Original Goods Merge Box - from chick to unicorn', guard: 'gaeyou Original Bias Bodyguard - guard your bias' },
-		ja: { fancam: 'gaeyouオリジナル 推しカメ職人 - 推しだけ撮り続けよう', goods: 'gaeyouオリジナル グッズ検品係 - 原本と違うところを見つけよう', mergebox: 'gaeyouオリジナル グッズ合体ボックス - ひよこからユニコーンへ', guard: 'gaeyouオリジナル 推しの鉄壁ガード - 推しを守ろう' }
+		en: { soloski: 'gaeyou Original Solo Ski Squad - ski between couples and grow your solo squad', fancam: 'gaeyou Original Fancam Master - keep your fave in frame', goods: 'gaeyou Original Merch Inspector - find what is different', mergebox: 'gaeyou Original Goods Merge Box - from chick to unicorn', guard: 'gaeyou Original Bias Bodyguard - guard your bias' },
+		ja: { soloski: 'gaeyouオリジナル ソロスキー軍団 - カップルの間をすり抜けてソロ軍団に合流', fancam: 'gaeyouオリジナル 推しカメ職人 - 推しだけ撮り続けよう', goods: 'gaeyouオリジナル グッズ検品係 - 原本と違うところを見つけよう', mergebox: 'gaeyouオリジナル グッズ合体ボックス - ひよこからユニコーンへ', guard: 'gaeyouオリジナル 推しの鉄壁ガード - 推しを守ろう' }
 	};
 	function foreignGameBanner(slot, inTag, cls) {   // 깨임 배너 외국어판(game2/banner/_lang.js → <게임>_banner_<en|ja>.gif), 게임은 ?hl=로 그 언어
 		var l = foreignLang(), g = GAME_BN[Math.floor(Math.random() * GAME_BN.length)][0];
 		return '<a class="' + (cls || 'gy-gmbn') + ' gy-fgbn" href="/game/' + g + '/?hl=' + l + '&amp;in=' + esc(inTag || 'fgb') + '&amp;bm=r" data-gy-promo="' + g + '_banner_' + l + '" data-gy-slot="' + esc(slot || detectCurrent() || '') + '">' +
-			'<img src="' + IMG + g + '_banner_' + l + '.gif?v=20261212" width="600" height="300" alt="' + esc(GAME_ALT[l][g]) + '" loading="lazy"></a>';
+			'<img src="' + IMG + g + '_banner_' + l + '.gif?v=' + (GAME_BN_V[g] || '20261212') + '" width="600" height="300" alt="' + esc(GAME_ALT[l][g]) + '" loading="lazy"></a>';
 	}
 	function spotBanner(slot, key) {
 		var l = foreignLang();
@@ -1161,11 +1161,12 @@
 	// 깨임 배너 한 장 (2026-12-12 대표: 오늘의 운세·신년운세·심리테스트 결과 아래). 깨알테스트 t2.js·월드컵 w2.js의 GAME_PICK과 같은 넷, 무작위.
 	// 그림 600×300 GIF. 외국어 방문자는 빈 글(덕스팟 배너 규칙). inTag = 게임 주소 ?in= 값(GA 비교), slot = data-gy-slot
 	var GAME_BN = [
-		['fancam', 'fancam_banner', '깨유 오리지널 직캠 장인 - 자리 바꾸는 무대에서 내 최애만 끝까지 찍기'],
-		['goods', 'goods_banner', '깨유 오리지널 굿즈 검수반 - 원본 시안이랑 다른 곳 쏙쏙 찾아내는 검수 알바'],
+		// 2026-12-18 대표: 새 게임 공개 때 배너를 만들어 최종 3개 무작위(t2.js·w2.js GAME_PICK과 같게). 직캠 장인·최애 철벽 경호는 뺌
+		['soloski', 'soloski_banner', '깨유 오리지널 솔로 스키 군단 - 커플 사이를 쓱 지나가면 솔로 군단에 합류!'],
 		['mergebox', 'mergebox_banner', '깨유 오리지널 굿즈 합체 상자 - 같은 말랑 인형끼리 콩! 병아리부터 유니콘까지'],
-		['guard', 'guard_banner', '깨유 오리지널 최애 철벽 경호 - 사생팬·기자·드론을 막아 최애 지키기']
+		['goods', 'goods_banner', '깨유 오리지널 굿즈 검수반 - 원본 시안이랑 다른 곳 쏙쏙 찾아내는 검수 알바']
 	];
+	var GAME_BN_V = { soloski: '20261218' };   // 그림 주소 ?v= (없으면 20261209b)
 	function gameBanner(slot, inTag) {
 		if (foreignLang()) {   // 외국어: 이 자리는 깨임 우선(덕스팟이 이미 다른 자리에 있으면), 정해진 대로 덕스팟·깨임 외국어판
 			var k = foreignPick('gm:' + (slot || ''), 'game');
@@ -1173,7 +1174,7 @@
 		}
 		var g = GAME_BN[Math.floor(Math.random() * GAME_BN.length)];
 		return '<a class="gy-gmbn" href="/game/' + g[0] + '/?in=' + esc(inTag || 'gb') + '&amp;bm=r" data-gy-promo="' + g[1] + '" data-gy-slot="' + esc(slot || detectCurrent() || '') + '">' +
-			'<img src="//romeoh.github.io/app/img/' + g[1] + '.gif?v=20261209b" width="600" height="300" alt="' + esc(g[2]) + '" loading="lazy"></a>';
+			'<img src="//romeoh.github.io/app/img/' + g[1] + '.gif?v=' + (GAME_BN_V[g[0]] || '20261209b') + '" width="600" height="300" alt="' + esc(g[2]) + '" loading="lazy"></a>';
 	}
 
 	window.GaeyouGnb = { menus: MENUS, ad: ad, gameBanner: gameBanner, init: init, track: track, made: made, pageView: pageView, share: share, shareButtons: shareButtons, toast: toast, copyBox: copyBox, dlog: dlog, foreign: foreignLang, spotBanner: spotBanner, spotSwap: spotSwap };
