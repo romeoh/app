@@ -345,6 +345,8 @@
 		'.gy-gnb-scroll li.gy-gnb-on{background:#e6e8eb}' +
 		'.gy-gnb-now{display:flex;align-items:center;height:100%;padding:0 14px;font-size:14px;font-weight:800;line-height:1;color:#111;white-space:nowrap;cursor:default}' +
 		'.gy-gnb-scroll[lang] a,.gy-gnb-scroll[lang] .gy-gnb-now{padding:0 12px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;letter-spacing:0}' +
+		'.gy-gnb-kr{display:inline-block;margin:0 0 0 4px;padding:2px 3px;border-radius:4px;background:#eceef1;color:#5d6470;font-size:9px;font-weight:700;line-height:1;letter-spacing:0;vertical-align:middle}' +
+		'.gy-gnb-scroll li.gy-gnb-kr1{border-left:1px solid #dfe2e6}' +
 		'.gy-gnb-lang{flex:none;display:flex;align-items:stretch;position:relative;z-index:2;background:#fff;border-left:1px solid #eceef1}' +
 		'.gy-gnb-lang button{display:flex;align-items:center;gap:3px;height:100%;margin:0;padding:0 11px;border:0;background:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#555;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}' +
 		'.gy-gnb-lang button span{font-size:14px}' +
@@ -479,7 +481,8 @@
 	}
 
 	// ---- 외국인 메뉴 (2026-12-02 대표) ----
-	// 외국어 방문자: [지금 메뉴(회색, 링크 없음)] 덕스팟 · 깨임 · 오늘의 운세(그 말 화면으로) · 🌐 한국어.
+	// 외국어 방문자: [지금 메뉴(회색, 링크 없음)] 덕스팟 · 깨임 · 오늘의 운세(그 말 화면으로) | 한국어뿐인 메뉴(이름은 그 말 + 작은 KR) · 🌐 한국어.
+	// 2026-12-23 대표: 한국어뿐인 메뉴도 보이게 — 12/3~22 해외 외국어 방문자 메뉴 클릭의 64%가 숨겨 둔 메뉴였음. 순서 FKO = 그때 많이 누른 순.
 	// '한국어'를 누르면 전체 한국어 메뉴(메뉴 줄엔 외국어로 돌아가는 버튼 없음 — 덕스팟·깨임·운세 맨 아래 언어 고르기로는 돌아감).
 	// 언어는 사이트 전체 하나(2026-12-02 대표): 고른 언어 = 쿠키 gy_hl(path /, 브라우저를 닫을 때까지) — 깨임·운세 gy_i18n.js, D·log·덕스팟 cal/src/i18n.php가 같은 쿠키.
 	// 고른 게 없으면: 번역되는 화면은 그 화면에 보이는 말, 한국어뿐인 화면(깨알테스트·월드컵 등)은 foreignLang()(덕스팟 배너와 같은 규칙).
@@ -489,6 +492,7 @@
 		fortune: ["Today's Fortune", '今日の運勢'], merit: ['My Strengths', '私の長所'], novel: ['Stories', 'ストーリー']
 	};
 	var FMAIN = ['cal', 'game', 'fortune'];
+	var FKO = ['t', 'apps/mbti', 'mbti', 'novel', 'm', 'dn', 'merit', 'w'];
 	function pickedLang() { var m = /(?:^|;\s*)gy_hl=(ko|en|ja)(;|$)/.exec(document.cookie); return m ? m[1] : ''; }
 	function menuLang() {
 		var pk = pickedLang();
@@ -507,6 +511,15 @@
 			if (FMAIN[i] === curId) continue;
 			h += '<li' + (FMAIN[i] === 'cal' ? ' class="gy-gnb-dot"' : '') + '><a href="' + esc(foreignHref(FMAIN[i])) + '" data-gnb="' + FMAIN[i] + '">' + esc(FNAME[FMAIN[i]][ix]) +
 				(FMAIN[i] === 'cal' ? '<span class="gy-gnb-acc-dot"></span>' : '') + '</a></li>';
+		}
+		var first = true, j, m;
+		for (i = 0; i < FKO.length; i++) {
+			if (FKO[i] === curId) continue;
+			for (m = null, j = 0; j < MENUS.length; j++) if (MENUS[j].id === FKO[i] && !MENUS[j].hidden) m = MENUS[j];
+			if (!m) continue;
+			h += '<li' + (first ? ' class="gy-gnb-kr1"' : '') + '><a href="' + esc(m.href) + '" data-gnb="' + esc(m.id) + '">' + esc(FNAME[m.id][ix]) +
+				'<small class="gy-gnb-kr" role="img" aria-label="' + (ix ? '韓国語のみ' : 'Korean only') + '">KR</small></a></li>';
+			first = false;
 		}
 		return h + '</ul><span class="gy-gnb-fade"></span></div>' +   // 언어 고르기는 오른쪽 끝에 고정(스크롤에 숨지 않게)
 			'<div class="gy-gnb-lang" lang="ko"><button type="button" data-gnb-ko data-noi18n aria-label="한국어 메뉴 (Korean)"><span aria-hidden="true">🌐</span>한국어</button></div></div>';
