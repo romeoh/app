@@ -704,8 +704,8 @@
 		return (FB_PICK[key] = k);
 	}
 	var GAME_ALT = {
-		en: { getoff: 'gaeyou Original Getting Off! - escape the packed bus before the doors close', soloski: 'gaeyou Original Solo Ski Squad - ski between couples and grow your solo squad', fancam: 'gaeyou Original Fancam Master - keep your fave in frame', goods: 'gaeyou Original Merch Inspector - find what is different', mergebox: 'gaeyou Original Goods Merge Box - from chick to unicorn', guard: 'gaeyou Original Bias Bodyguard - guard your bias' },
-		ja: { getoff: 'gaeyouオリジナル 降ります！ - ドアが閉まる前に満員バスから脱出', soloski: 'gaeyouオリジナル ソロスキー軍団 - カップルの間をすり抜けてソロ軍団に合流', fancam: 'gaeyouオリジナル 推しカメ職人 - 推しだけ撮り続けよう', goods: 'gaeyouオリジナル グッズ検品係 - 原本と違うところを見つけよう', mergebox: 'gaeyouオリジナル グッズ合体ボックス - ひよこからユニコーンへ', guard: 'gaeyouオリジナル 推しの鉄壁ガード - 推しを守ろう' }
+		en: { museum: 'gaeyou Original Daydream Museum - match the pieces and the picture opens up', getoff: 'gaeyou Original Getting Off! - escape the packed bus before the doors close', soloski: 'gaeyou Original Solo Ski Squad - ski between couples and grow your solo squad', fancam: 'gaeyou Original Fancam Master - keep your fave in frame', goods: 'gaeyou Original Merch Inspector - find what is different', mergebox: 'gaeyou Original Goods Merge Box - from chick to unicorn', guard: 'gaeyou Original Bias Bodyguard - guard your bias' },
+		ja: { museum: 'gaeyouオリジナル ぼんやり美術館 - ピースを合わせると絵が画面いっぱいに開きます', getoff: 'gaeyouオリジナル 降ります！ - ドアが閉まる前に満員バスから脱出', soloski: 'gaeyouオリジナル ソロスキー軍団 - カップルの間をすり抜けてソロ軍団に合流', fancam: 'gaeyouオリジナル 推しカメ職人 - 推しだけ撮り続けよう', goods: 'gaeyouオリジナル グッズ検品係 - 原本と違うところを見つけよう', mergebox: 'gaeyouオリジナル グッズ合体ボックス - ひよこからユニコーンへ', guard: 'gaeyouオリジナル 推しの鉄壁ガード - 推しを守ろう' }
 	};
 	function foreignGameBanner(slot, inTag, cls) {   // 깨임 배너 외국어판(game2/banner/_lang.js → <게임>_banner_<en|ja>.gif), 게임은 ?hl=로 그 언어
 		var l = foreignLang(), g = GAME_BN[Math.floor(Math.random() * GAME_BN.length)][0];
@@ -1175,11 +1175,11 @@
 	// 그림 600×300 GIF. 외국어 방문자는 빈 글(덕스팟 배너 규칙). inTag = 게임 주소 ?in= 값(GA 비교), slot = data-gy-slot
 	var GAME_BN = [
 		// 2026-12-18 대표: 새 게임 공개 때 배너를 만들어 최종 3개 무작위(t2.js·w2.js GAME_PICK과 같게). 직캠 장인·최애 철벽 경호는 뺌
+		['museum', 'museum_banner', '깨유 오리지널 멍때리는 미술관 - 조각을 맞추면 그림이 화면 가득 열려요'],   // 2026-12-24 대표: 새 게임 멍때리는 미술관 공개 — 굿즈 합체 상자 뺌
 		['getoff', 'getoff_banner', '깨유 오리지널 내릴게요! - 만원 버스, 벨 누르고 문 닫히기 전에 탈출!'],   // 2026-12-21 대표: 새 게임 내릴게요! 공개 — 굿즈 검수반 뺌
-		['soloski', 'soloski_banner', '깨유 오리지널 솔로 스키 군단 - 커플 사이를 쓱 지나가면 솔로 군단에 합류!'],
-		['mergebox', 'mergebox_banner', '깨유 오리지널 굿즈 합체 상자 - 같은 말랑 인형끼리 콩! 병아리부터 유니콘까지']
+		['soloski', 'soloski_banner', '깨유 오리지널 솔로 스키 군단 - 커플 사이를 쓱 지나가면 솔로 군단에 합류!']
 	];
-	var GAME_BN_V = { getoff: '20261221', soloski: '20261218' };   // 그림 주소 ?v= (없으면 20261209b)
+	var GAME_BN_V = { museum: '20261224', getoff: '20261221', soloski: '20261218' };   // 그림 주소 ?v= (없으면 20261209b)
 	function gameBanner(slot, inTag) {
 		if (foreignLang()) {   // 외국어: 이 자리는 깨임 우선(덕스팟이 이미 다른 자리에 있으면), 정해진 대로 덕스팟·깨임 외국어판
 			var k = foreignPick('gm:' + (slot || ''), 'game');
